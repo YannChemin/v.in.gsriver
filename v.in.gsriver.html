@@ -1,0 +1,121 @@
+<h2>DESCRIPTION</h2>
+
+<em>v.in.gsriver</em> downloads and imports tiles of the <b>GSriver</b>
+global river vector dataset (Liu et al., 2025, <i>Scientific Data</i>,
+<a href="https://doi.org/10.1038/s41597-025-06399-2">doi:10.1038/s41597-025-06399-2</a>).
+GSriver is an improved global river network built by fusing HydroRIVERS,
+OpenStreetMap waterways, and the Global River Topology (GRIT) dataset. It is
+distributed as continent-scale ESRI Shapefiles in WGS84 (EPSG:4326), hosted
+on figshare:
+<a href="https://figshare.com/articles/dataset/GSriver/30119851">https://figshare.com/articles/dataset/GSriver/30119851</a>.
+
+<p>
+Data are downloaded per <b>continent</b> tile (option <b>continent</b>):
+
+<ul>
+  <li><tt>africa</tt> &mdash; Africa (166,335 rivers)</li>
+  <li><tt>asia_europe</tt> &mdash; Asia and Europe, excluding Russia (209,528 rivers)</li>
+  <li><tt>north_america</tt> &mdash; North America (134,242 rivers)</li>
+  <li><tt>oceania</tt> &mdash; Oceania (45,738 rivers)</li>
+  <li><tt>russia</tt> &mdash; Russia, distributed separately due to shapefile
+      size limits (95,122 rivers)</li>
+  <li><tt>south_america</tt> &mdash; South America (97,664 rivers)</li>
+</ul>
+
+<p>
+Multiple continents can be given as a comma-separated list. Each continent
+is imported into its own map (named <b>output</b>_<i>continent</i>) unless
+the <b>-p</b> flag is used to patch all requested continents into a single
+<b>output</b> map with <em>v.patch</em>.
+
+<p>
+Each imported river feature carries the following attributes (see the
+figshare dataset description for full details):
+
+<ul>
+  <li><b>HydroID</b> &mdash; upstream HydroRIVERS reach ID, unique river identifier</li>
+  <li><b>Nextdown</b> &mdash; downstream receiving river code (0 = sea/lake/inland termination)</li>
+  <li><b>MAINRIVID</b> &mdash; watershed ID</li>
+  <li><b>Hydrocount</b> &mdash; number of original HydroRIVERS reaches merged</li>
+  <li><b>Rclass</b>, <b>RclassDISP</b> &mdash; river classification / display level</li>
+  <li><b>Rlenth</b> &mdash; river length (km)</li>
+  <li><b>Hydrolenth</b> &mdash; original HydroRIVERS reach length before fusion (km)</li>
+  <li><b>Rcatch</b> &mdash; drainage area of this reach, excluding tributaries (km&sup2;)</li>
+  <li><b>TCatch</b> &mdash; total drainage area including tributaries (km&sup2;)</li>
+  <li><b>OSMratio</b>, <b>GRITratio</b>, <b>Hydroratio</b> &mdash; percentage of vertices contributed by each source dataset</li>
+  <li><b>Rname</b>, <b>NameList</b> &mdash; river name(s)</li>
+  <li><b>OrignCNT</b> &mdash; country of river origin</li>
+</ul>
+
+<p>
+If the data have already been downloaded, the <b>input</b> option can point
+to a local <tt>GSriver-*-shp.zip</tt> file to skip the download (requires
+exactly one <b>continent</b> value, to identify which tile it is).
+Downloaded zip files are verified against the published MD5 checksums.
+
+<p>
+By default, downloaded and extracted files are placed in a temporary
+directory removed at the end of the run; use <b>download_dir</b> to control
+the location, and the <b>-k</b> flag to keep the files (e.g. for reuse
+across several imports).
+
+<p>
+Use the <b>-r</b> flag to limit the import to the current computational
+region (passed through to <em>v.in.ogr</em> <b>-r</b>), which considerably
+speeds up import when only a subset of a continent is needed.
+
+<h2>NOTES</h2>
+
+Continent zip files range from about 250 MB (Oceania) to 1.4 GB (Asia and
+Europe) &mdash; importing several continents, or an entire continent without
+<b>-r</b>, is data- and time-intensive. GSriver is licensed CC BY 4.0; cite
+the source publication when using the data.
+
+<h2>EXAMPLES</h2>
+
+Import Africa only, into a project in a matching or compatible CRS:
+
+<div class="code"><pre>
+v.in.gsriver output=rivers_africa continent=africa
+</pre></div>
+
+Import North America but restrict to the current region, keeping the
+downloaded files for later reuse:
+
+<div class="code"><pre>
+g.region n=50 s=25 w=-125 e=-65
+v.in.gsriver output=rivers_na continent=north_america -r -k \
+    download_dir=$HOME/gsriver_cache
+</pre></div>
+
+Import and merge Asia/Europe and Russia into a single map:
+
+<div class="code"><pre>
+v.in.gsriver output=rivers_eurasia continent=asia_europe,russia -p
+</pre></div>
+
+Import from a previously downloaded zip file, skipping the network
+download:
+
+<div class="code"><pre>
+v.in.gsriver output=rivers_oceania continent=oceania \
+    input=$HOME/Downloads/GSriver-OA-shp.zip
+</pre></div>
+
+<h2>REFERENCES</h2>
+
+Liu, Y., Wang, J., Liu, C. et al. An improved global river vector dataset
+based on multi-source river data fusion. <i>Scientific Data</i> (2025).
+<a href="https://doi.org/10.1038/s41597-025-06399-2">doi:10.1038/s41597-025-06399-2</a>
+
+<h2>SEE ALSO</h2>
+
+<em>
+<a href="v.in.ogr.html">v.in.ogr</a>,
+<a href="v.net.html">v.net</a>,
+<a href="v.patch.html">v.patch</a>
+</em>
+
+<h2>AUTHOR</h2>
+
+Yann Chemin
